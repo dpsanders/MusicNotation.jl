@@ -312,25 +312,15 @@ function clear_drag_ghost!()
     drag_acc_text[] = String[]
 end
 
-# ── Cached layout (avoids recomputing systems on pitch-only edits) ────
-
-const cached_systems = Ref{Vector{SystemLayout}}(SystemLayout[])
-const cached_y_offsets = Ref{Vector{Float64}}(Float64[])
-const cached_metrics = Ref{Union{MusicMetrics,Nothing}}(nothing)
-
-function cache_layout!()
-    part = score.parts[1]
-    cached_systems[] = break_into_systems(part.measures, score; page_layout=PAGE_LAYOUT)
-    cached_y_offsets[] = system_y_offsets(length(cached_systems[]); page_layout=PAGE_LAYOUT)
-    cached_metrics[] = compute_metrics(fig, ax)
-end
-
-# Compute initial layout cache
-cache_layout!()
-
 # ── Re-render the full score into the existing axis ──────────────────
+#
+# Must recompute systems each time because SystemLayout.event_list
+# holds copies of events — changing the score doesn't update them.
 
-function rerender_score!(; recompute_layout=false)
+const cached_metrics = Ref{Union{MusicMetrics,Nothing}}(nothing)
+cached_metrics[] = compute_metrics(fig, ax)
+
+function rerender_score!()
     rect = ax.finallimits[]
     xmin = rect.origin[1]
     xmax = rect.origin[1] + rect.widths[1]
@@ -339,12 +329,9 @@ function rerender_score!(; recompute_layout=false)
 
     empty!(ax)
 
-    if recompute_layout
-        cache_layout!()
-    end
-
-    systems = cached_systems[]
-    y_offs = cached_y_offsets[]
+    part = score.parts[1]
+    systems = break_into_systems(part.measures, score; page_layout=PAGE_LAYOUT)
+    y_offs = system_y_offsets(length(systems); page_layout=PAGE_LAYOUT)
     m = cached_metrics[]
 
     new_hits = NoteHit[]
@@ -357,7 +344,6 @@ function rerender_score!(; recompute_layout=false)
         title_y = PAGE_LAYOUT.page_height - PAGE_LAYOUT.top_margin / 2
         draw_title!(ax, score.title, PAGE_LAYOUT.page_width / 2, title_y, m)
     end
-    part = score.parts[1]
     if !isempty(part.name)
         y_center = y_offs[1] + 2.0
         draw_part_name!(ax, part.name, PAGE_LAYOUT.left_margin - 0.5, y_center, m)
