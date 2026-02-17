@@ -1,0 +1,5 @@
+Manifest.toml
+*.png
+*.pdf
+.DS_Store
+k364_midi/
