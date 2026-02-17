@@ -705,10 +705,20 @@ end
 
 function draw_dynamic!(ax, x, text::String, m::MusicMetrics; y_offset=0.0)
     isempty(text) && return
-    # Place dynamics below the staff (below bottom line)
     y = ypos(-3, y_offset)
-    text!(ax, x, y; text=text, font=font_path(),
-        fontsize=DATA_FONTSIZE * 0.28, markerspace=:data, color=NOTE_COLOR, align=(:center, :top))
+
+    # Use SMuFL dynamics glyphs for standard markings, italic text for others
+    glyph_text = get(DYNAMICS_GLYPH_MAP, text, nothing)
+    if glyph_text !== nothing
+        text!(ax, x, y; text=glyph_text, font=font_path(),
+            fontsize=DATA_FONTSIZE * 0.55, markerspace=:data,
+            color=NOTE_COLOR, align=(:center, :top))
+    else
+        # Text dynamics (cresc., dim., etc.) — use default font, italic style
+        text!(ax, x, y; text=text,
+            fontsize=DATA_FONTSIZE * 0.35, markerspace=:data,
+            color=NOTE_COLOR, align=(:center, :top), font=:italic)
+    end
 end
 
 # ── Slurs ────────────────────────────────────────────────────────────

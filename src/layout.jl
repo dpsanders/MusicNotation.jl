@@ -52,7 +52,7 @@ function break_into_systems(measures::Vector{Measure}, score::Score;
         if is_first
             preamble_w += time_sig_width(score.time_sig)
         end
-        preamble_w += 0.5  # gap before first note
+        preamble_w += 1.0  # gap before first note (after key/time sig)
 
         remaining = available - preamble_w
         system_measures = Int[]
@@ -82,20 +82,25 @@ function break_into_systems(measures::Vector{Measure}, score::Score;
         x_positions = Float64[]
         barline_info = Tuple{Float64, BarlineKind}[]
 
+        barline_pad = 0.8  # padding after barline before first note
+
         for (idx, mi) in enumerate(system_measures)
             meas = measures[mi]
             ml = layout_measure(meas)
+
+            # Add padding after barline for all measures except the first
+            measure_offset = idx > 1 ? barline_pad : 0.0
+
             for el in ml.events
                 push!(event_list, el.event)
-                push!(x_positions, x + el.x * stretch)
+                push!(x_positions, x + measure_offset + el.x * stretch)
             end
-            x += measure_widths[idx] * stretch
+            x += measure_widths[idx] * stretch + measure_offset
 
-            # Barline at end of measure (not after last in system)
+            # Barline at end of measure
             if idx < length(system_measures)
                 push!(barline_info, (x - 0.5 * stretch, meas.barline))
             elseif mi == length(measures)
-                # Final barline of piece
                 push!(barline_info, (x - 0.5 * stretch, BARLINE_FINAL))
             else
                 push!(barline_info, (x - 0.5 * stretch, meas.barline))

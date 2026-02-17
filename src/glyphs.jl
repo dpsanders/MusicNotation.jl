@@ -46,6 +46,36 @@ const GLYPH_TIMESIG_DIGITS = [
 # Augmentation dot
 const GLYPH_AUGMENTATION_DOT = '\uE1E7'
 
+# Dynamics (SMuFL range U+E520–)
+const GLYPH_DYNAMIC_PIANO      = '\uE520'
+const GLYPH_DYNAMIC_MEZZO      = '\uE521'
+const GLYPH_DYNAMIC_FORTE      = '\uE522'
+const GLYPH_DYNAMIC_RINFORZANDO = '\uE523'
+const GLYPH_DYNAMIC_SFORZANDO  = '\uE524'
+const GLYPH_DYNAMIC_Z          = '\uE525'
+const GLYPH_DYNAMIC_NIENTE     = '\uE526'
+const GLYPH_DYNAMIC_PP         = '\uE52B'
+const GLYPH_DYNAMIC_MP         = '\uE52C'
+const GLYPH_DYNAMIC_MF         = '\uE52D'
+const GLYPH_DYNAMIC_PF         = '\uE52E'
+const GLYPH_DYNAMIC_FF         = '\uE52F'
+const GLYPH_DYNAMIC_CRESCENDO  = '\uE53E'
+const GLYPH_DYNAMIC_DECRESCENDO = '\uE53F'
+
+# Map common dynamic text to SMuFL glyphs
+const DYNAMICS_GLYPH_MAP = Dict{String, String}(
+    "p"     => string(GLYPH_DYNAMIC_PIANO),
+    "pp"    => string(GLYPH_DYNAMIC_PP),
+    "mp"    => string(GLYPH_DYNAMIC_MP),
+    "mf"    => string(GLYPH_DYNAMIC_MF),
+    "f"     => string(GLYPH_DYNAMIC_FORTE),
+    "ff"    => string(GLYPH_DYNAMIC_FF),
+    "pf"    => string(GLYPH_DYNAMIC_PF),
+    "sf"    => string(GLYPH_DYNAMIC_SFORZANDO, GLYPH_DYNAMIC_FORTE),
+    "sfz"   => string(GLYPH_DYNAMIC_SFORZANDO, GLYPH_DYNAMIC_FORTE, GLYPH_DYNAMIC_Z),
+    "fp"    => string(GLYPH_DYNAMIC_FORTE, GLYPH_DYNAMIC_PIANO),
+)
+
 # ── Metadata Loading ─────────────────────────────────────────────────
 
 struct GlyphMetrics
